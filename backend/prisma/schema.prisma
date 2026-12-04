@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Modalidade {
+  PRESENCIAL
+  ONLINE
+}
+
+model Tutor {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  createdAt DateTime @default(now())
+  aulas     Aula[]
+}
+
+model Aluno {
+  id                  Int      @id @default(autoincrement())
+  nome                String
+  serie               String?
+  responsavel         String?
+  telefoneResponsavel String?
+  createdAt           DateTime @default(now())
+  aulas               Aula[]
+}
+
+model Aula {
+  id         Int        @id @default(autoincrement())
+  alunoId    Int
+  tutorId    Int
+  disciplina String
+  dataHora   DateTime
+  modalidade Modalidade
+  local      String? // endereço ou link da chamada on-line
+  createdAt  DateTime   @default(now())
+  aluno      Aluno      @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  tutor      Tutor      @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@index([dataHora])
+}
+
+model Material {
+  id         Int      @id @default(autoincrement())
+  titulo     String
+  disciplina String
+  link       String
+  createdAt  DateTime @default(now())
+}

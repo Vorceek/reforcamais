@@ -1,6 +1,16 @@
 # Reforça+: Reforço Escolar Comunitário (PWA)
 
-**Prática Extensionista IV - Avaliação 1: Modelagem de Sistema de Informação (PWA)**
+**Prática Extensionista IV**
+- Entrega 1: modelagem (diagramas e escolha da infraestrutura)
+- Entrega 2: aplicação responsiva, PWA, API REST e configuração da infraestrutura
+
+| | Link |
+|---|---|
+| Aplicação (PWA) | `https://<projeto>.vercel.app` *(preencher após o deploy)* |
+| API | `https://<servico>.onrender.com/api` *(preencher após o deploy)* |
+| Documentação da API | [backend/README.md](backend/README.md) |
+| Responsividade e PWA | [frontend/README.md](frontend/README.md) |
+| Configuração da infraestrutura | [docs/infraestrutura.md](docs/infraestrutura.md) |
 
 ## Integrantes
 - Vinicios Andrei Mensen, RA 445509
@@ -11,16 +21,16 @@ Alunos da rede pública em situação de vulnerabilidade têm dificuldade de ace
 - Cadastro de alunos, responsáveis e tutores voluntários;
 - Agendamento de aulas de reforço (presencial em espaços comunitários ou on-line);
 - Disponibilização de materiais de estudo com acesso **offline** (service worker + cache);
-- Acompanhamento de frequência e progresso por disciplina;
-- Notificações push (lembrete de aula, novo material).
+- Acompanhamento de frequência e progresso por disciplina *(evolução)*;
+- Notificações push: lembrete de aula, novo material *(evolução)*.
 
 Por ser PWA, funciona em qualquer smartphone (Android/iOS) sem loja de aplicativos, é instalável na tela inicial e resiliente a conexões instáveis - cenário comum na comunidade atendida.
 
 ## Stack tecnológica
 | Camada | Tecnologia |
 |---|---|
-| Frontend PWA | React 18 + Vite + Workbox (service worker), IndexedDB |
-| Backend API | Node.js 20 + Express + Prisma ORM (REST/JSON, JWT) |
+| Frontend PWA | React 19 + Vite 8 + vite-plugin-pwa (Workbox), CSS responsivo mobile-first |
+| Backend API | Node.js 22 + Express 5 + Prisma 6 (REST/JSON, JWT, validação com zod) |
 | Banco de dados | PostgreSQL 16 |
 | CI/CD | GitHub Actions |
 | Hospedagem | Vercel (frontend), Render (API), Neon (PostgreSQL) |
@@ -36,8 +46,44 @@ Fontes em PlantUML em `docs/diagramas/` e imagens renderizadas em `docs/imagens/
 
 Para regerar as imagens: `java -jar plantuml.jar -tpng -o ../imagens docs/diagramas/*.puml`
 
+## Telas (Entrega 2)
+
+| Celular | Celular offline | Tablet |
+|---|---|---|
+| ![Aulas no celular](docs/imagens/telas/03-aulas-mobile.png) | ![Modo offline](docs/imagens/telas/04-offline-mobile.png) | ![Aulas no tablet](docs/imagens/telas/07-aulas-tablet.png) |
+
+| Desktop: agenda | Desktop: alunos |
+|---|---|
+| ![Aulas no desktop](docs/imagens/telas/05-aulas-desktop.png) | ![Alunos no desktop](docs/imagens/telas/06-alunos-desktop.png) |
+
+## O que foi implementado (Entrega 2)
+
+| Requisito | Onde | Resumo |
+|---|---|---|
+| Responsividade | [frontend/src/index.css](frontend/src/index.css) | Mobile-first: barra de navegação no rodapé no celular, grade de 2 colunas no tablet e abas no cabeçalho com 3 colunas no desktop |
+| PWA | [frontend/vite.config.js](frontend/vite.config.js) | Manifest, ícones (incluindo maskable), service worker com precache do app e cache `NetworkFirst` da API; instalável e funcional offline |
+| API | [backend/](backend/) | REST/JSON com JWT: tutores, alunos, aulas e materiais (CRUD), validação, regras de permissão e testes de integração |
+| Infraestrutura | [docs/infraestrutura.md](docs/infraestrutura.md) | Vercel (PWA) + Render (API em Docker) + Neon (PostgreSQL), CI no GitHub Actions |
+
+## Como rodar localmente
+
+```bash
+# 1. Banco (Docker)
+docker run -d --name reforcamais-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=reforcamais -p 5433:5432 postgres:16
+
+# 2. API: http://localhost:3000/api
+cd backend && cp .env.example .env   # preencha JWT_SECRET
+npm install && npx prisma migrate deploy && npm run dev
+
+# 3. PWA: http://localhost:5173
+cd ../frontend && cp .env.example .env
+npm install && npm run dev
+```
+
+Detalhes em [backend/README.md](backend/README.md) e [frontend/README.md](frontend/README.md).
+
 ## Infraestrutura de deploy
-A escolha e justificativa completa está em [docs/infraestrutura.md](docs/infraestrutura.md).
+A escolha, a justificativa (Entrega 1) e a configuração de cada serviço (Entrega 2) estão em [docs/infraestrutura.md](docs/infraestrutura.md).
 
 ## Estrutura do repositório
 ```
@@ -45,9 +91,9 @@ A escolha e justificativa completa está em [docs/infraestrutura.md](docs/infrae
 ├── README.md
 ├── docs/
 │   ├── diagramas/        # fontes .puml
-│   ├── imagens/          # .png / .svg renderizados
-│   └── infraestrutura.md # descrição e justificativa da infra
-├── .github/workflows/ci.yml
-├── frontend/             # (a desenvolver) PWA React
-└── backend/              # (a desenvolver) API Node.js
+│   ├── imagens/          # .png / .svg renderizados e telas/ (prints da aplicação)
+│   └── infraestrutura.md # escolha, justificativa e configuração da infra
+├── .github/workflows/ci.yml  # CI: lint, testes, build, auditoria, build Docker
+├── frontend/             # PWA React (responsivo + service worker)
+└── backend/              # API REST Node.js + Prisma + Dockerfile
 ```
