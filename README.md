@@ -12,6 +12,7 @@
 | Documentação da API | [backend/README.md](backend/README.md) |
 | Responsividade e PWA | [frontend/README.md](frontend/README.md) |
 | Configuração da infraestrutura | [docs/infraestrutura.md](docs/infraestrutura.md) |
+| Apresentação final | [docs/apresentacao/](docs/apresentacao/) (slides em PPTX e PDF) |
 
 ## Integrantes
 - Vinicios Andrei Mensen, RA 445509
@@ -97,7 +98,8 @@ A escolha, a justificativa (Entrega 1) e a configuração de cada serviço (Entr
 ├── docs/
 │   ├── diagramas/        # fontes .puml
 │   ├── imagens/          # .png / .svg renderizados e telas/ (prints da aplicação)
-│   └── infraestrutura.md # escolha, justificativa e configuração da infra
+│   ├── infraestrutura.md # escolha, justificativa e configuração da infra
+│   └── apresentacao/     # slides da apresentação final
 ├── .github/workflows/ci.yml  # CI: lint, testes, build, auditoria, build Docker
 ├── frontend/             # PWA React (responsivo + service worker)
 └── backend/              # API REST Node.js + Prisma + Dockerfile
