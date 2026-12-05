@@ -29,7 +29,7 @@ Por ser PWA, funciona em qualquer smartphone (Android/iOS) sem loja de aplicativ
 ## Stack tecnológica
 | Camada | Tecnologia |
 |---|---|
-| Frontend PWA | React 19 + Vite 8 + vite-plugin-pwa (Workbox), CSS responsivo mobile-first |
+| Frontend PWA | React 19 + Vite 8 + vite-plugin-pwa (Workbox), CSS responsivo mobile-first, ícones Lucide, fonte Inter |
 | Backend API | Node.js 22 + Express 5 + Prisma 6 (REST/JSON, JWT, validação com zod) |
 | Banco de dados | PostgreSQL 18 |
 | CI/CD | GitHub Actions |
@@ -48,20 +48,24 @@ Para regerar as imagens: `java -jar plantuml.jar -tpng -o ../imagens docs/diagra
 
 ## Telas (Entrega 2)
 
-| Celular | Celular offline | Tablet |
-|---|---|---|
-| ![Aulas no celular](docs/imagens/telas/03-aulas-mobile.png) | ![Modo offline](docs/imagens/telas/04-offline-mobile.png) | ![Aulas no tablet](docs/imagens/telas/07-aulas-tablet.png) |
-
-| Desktop: agenda | Desktop: alunos |
+| Desktop: painel inicial | Desktop: agenda de aulas |
 |---|---|
-| ![Aulas no desktop](docs/imagens/telas/05-aulas-desktop.png) | ![Alunos no desktop](docs/imagens/telas/06-alunos-desktop.png) |
+| ![Painel inicial no desktop](docs/imagens/telas/05-inicio-desktop.png) | ![Agenda no desktop](docs/imagens/telas/06-aulas-desktop.png) |
+
+| Desktop: alunos | Desktop: nova aula |
+|---|---|
+| ![Alunos no desktop](docs/imagens/telas/07-alunos-desktop.png) | ![Janela de nova aula](docs/imagens/telas/09-nova-aula-desktop.png) |
+
+| Celular: início | Celular: agenda | Celular offline | Tablet |
+|---|---|---|---|
+| ![Início no celular](docs/imagens/telas/02-inicio-mobile.png) | ![Agenda no celular](docs/imagens/telas/03-aulas-mobile.png) | ![Modo offline](docs/imagens/telas/04-offline-mobile.png) | ![Início no tablet](docs/imagens/telas/10-inicio-tablet.png) |
 
 ## O que foi implementado (Entrega 2)
 
 | Requisito | Onde | Resumo |
 |---|---|---|
-| Responsividade | [frontend/src/index.css](frontend/src/index.css) | Mobile-first: barra de navegação no rodapé no celular, grade de 2 colunas no tablet e abas no cabeçalho com 3 colunas no desktop |
-| PWA | [frontend/vite.config.js](frontend/vite.config.js) | Manifest, ícones (incluindo maskable), service worker com precache do app e cache `NetworkFirst` da API; instalável e funcional offline |
+| Responsividade | [frontend/src/index.css](frontend/src/index.css) | Mobile-first: barra de navegação no rodapé e tabelas empilhadas no celular; grade de indicadores no tablet; barra lateral fixa, tabelas completas e janelas modais no desktop |
+| PWA | [frontend/vite.config.js](frontend/vite.config.js) | Manifest, ícones (incluindo maskable), service worker com precache do app e cache `NetworkFirst` da API, botão de instalação e atualização automática; instalável e funcional offline |
 | API | [backend/](backend/) | REST/JSON com JWT: tutores, alunos, aulas e materiais (CRUD), validação, regras de permissão e testes de integração |
 | Infraestrutura | [docs/infraestrutura.md](docs/infraestrutura.md) | Vercel (PWA) + Render (API em Docker) + Neon (PostgreSQL), CI no GitHub Actions |
 

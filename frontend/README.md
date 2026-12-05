@@ -1,6 +1,6 @@
 # Reforça+: Frontend (PWA responsivo)
 
-Aplicação **React 19 + Vite 8**, instalável como app (**PWA**) via `vite-plugin-pwa` (Workbox), com layout **responsivo mobile-first** em CSS puro.
+Portal em **React 19 + Vite 8**, instalável como app (**PWA**) via `vite-plugin-pwa` (Workbox), com layout **responsivo mobile-first** em CSS puro, ícones vetoriais (Lucide) e fonte Inter servida pelo próprio app (funciona offline).
 
 ## Rodando localmente
 
@@ -25,22 +25,34 @@ npm run build && npm run preview -- --port 5173
 | `npm test` | Testes (vitest) |
 | `npm run lint` | oxlint |
 
+## Telas
+
+| Seção | O que oferece |
+|---|---|
+| Acesso | Entrar ou criar conta de tutor (com código de convite). No desktop, painel institucional ao lado do formulário |
+| Início | Saudação, indicadores (aulas da semana, minhas aulas, alunos, materiais), próximas aulas, ações rápidas e equipe de tutores |
+| Aulas | Agenda agrupada por dia, filtros "Próximas / Realizadas" e "Somente minhas aulas", marcação de "Hoje", link da chamada ou local |
+| Alunos | Tabela com busca por nome (sem diferenciar acentos), telefone clicável, edição e exclusão |
+| Materiais | Tabela com busca, filtro por disciplina, ícone conforme o tipo de link (PDF, vídeo, página) e botão "Abrir" |
+
+Cadastro e edição acontecem em janelas modais (elemento `<dialog>` nativo). Exclusões pedem confirmação e todas as ações mostram um aviso rápido de sucesso ou erro.
+
 ## Responsividade
 
-Abordagem **mobile-first** em [src/index.css](src/index.css): os estilos base são para celular e duas *media queries* ampliam o layout.
+Abordagem **mobile-first** em [src/index.css](src/index.css): os estilos base são para celular e as *media queries* ampliam o layout.
 
-| Largura | Navegação | Formulários | Lista de cards |
+| Largura | Navegação | Conteúdo | Formulários |
 |---|---|---|---|
-| < 600 px (celular) | Barra fixa no rodapé, com ícones (alcance do polegar) | 1 coluna | 1 coluna |
-| 600 a 899 px (tablet) | Barra no rodapé | 2 colunas | 2 colunas |
-| ≥ 900 px (desktop) | Abas no cabeçalho | 4 colunas | 3 colunas |
+| < 600 px (celular) | Barra fixa no rodapé, com ícones (alcance do polegar) | Indicadores em 2 colunas; tabelas viram cartões empilhados, com o rótulo de cada campo | Painel deslizante que sobe do rodapé; campos em 1 coluna; botão principal em largura total |
+| 600 a 1023 px (tablet) | Barra no rodapé | Indicadores em 4 colunas; tabelas completas a partir de 768 px | Janela modal centralizada, campos em 2 colunas |
+| ≥ 1024 px (desktop) | Barra lateral fixa com o usuário e o botão de instalação | Painel inicial em 2 colunas, tabelas completas, agenda em lista | Janela modal centralizada |
 
 Outros cuidados:
-- `meta viewport` com `viewport-fit=cover` e `env(safe-area-inset-bottom)`, para iPhones com notch.
+- `meta viewport` com `viewport-fit=cover` e `env(safe-area-inset-*)`, para celulares com notch.
 - Áreas de toque com no mínimo 44 px.
 - Campos com fonte de 16 px, que evita o zoom automático no iOS.
-- Teclados adequados (`type="email"`, `type="tel"`, `type="url"`, `datetime-local`).
-- Foco visível para navegação por teclado.
+- Teclados adequados (`type="email"`, `type="tel"`, `type="url"`, `type="search"`, `datetime-local`).
+- Foco visível para navegação por teclado; janelas modais prendem o foco e fecham com Esc; abas e seções com `role`/`aria-current`.
 
 ## PWA
 
@@ -48,17 +60,18 @@ Configurado em [vite.config.js](vite.config.js):
 
 - **Manifest** (`manifest.webmanifest`): nome, `display: standalone`, cores do tema, ícones 64/192/512 px e ícone *maskable* (Android).
 - **Service worker** (Workbox, `generateSW`):
-  - *Precache* de todo o app (HTML, JS, CSS, ícones): a interface abre sem internet.
-  - *Runtime cache* `NetworkFirst` para leituras da API (`GET /api/*`, exceto `/api/auth`). O app tenta a rede e, se estiver offline ou se o servidor demorar mais de 5 s (o plano gratuito do Render "dorme"), mostra os últimos dados salvos.
-  - `registerType: 'autoUpdate'`: novas versões são instaladas sozinhas.
-- **Aviso offline**: uma faixa no topo informa quando o aparelho está sem conexão.
+  - *Precache* de todo o app (HTML, JS, CSS, fonte, ícones): a interface abre sem internet.
+  - *Runtime cache* `NetworkFirst` para leituras da API (`GET /api/*`, exceto `/api/auth`). O app tenta a rede e, se estiver offline ou se o servidor demorar mais de 5 s (o plano gratuito do Render "dorme"), mostra os últimos dados salvos. O cache expira em 8 h, a mesma validade do token.
+  - `registerType: 'autoUpdate'` + `registerSW({ immediate: true })` em [src/main.jsx](src/main.jsx): quando uma versão nova é publicada, o app recarrega sozinho.
+- **Botão "Instalar aplicativo"**: o app captura o evento `beforeinstallprompt` e mostra o botão na tela de acesso, na barra lateral (desktop) e no cabeçalho (celular). Em navegadores sem esse evento (Safari), a instalação é feita pelo menu do navegador.
+- **Avisos**: faixa no topo quando o aparelho está sem conexão ou quando o servidor está iniciando.
 - **Privacidade**: ao sair (logout), o cache de dados da API é apagado, para não deixar dados de alunos em aparelho compartilhado.
 - Ícones gerados a partir de [public/logo.svg](public/logo.svg) com `@vite-pwa/assets-generator`.
 
 ### Como instalar
-- **Android (Chrome)**: menu ⋮, opção *Instalar app* (ou o banner de instalação).
+- **Android (Chrome)**: botão "Instalar aplicativo" no portal, ou menu ⋮, opção *Instalar app*.
 - **iPhone (Safari)**: botão Compartilhar, opção *Adicionar à Tela de Início*.
-- **Desktop (Chrome/Edge)**: ícone de instalação na barra de endereço.
+- **Desktop (Chrome/Edge)**: botão "Instalar aplicativo" na barra lateral, ou o ícone de instalação na barra de endereço.
 
 ## Estrutura
 
@@ -66,12 +79,15 @@ Configurado em [vite.config.js](vite.config.js):
 frontend/
 ├── public/               # logo.svg, ícones PNG do PWA, favicon
 ├── src/
-│   ├── main.jsx          # ponto de entrada
-│   ├── App.jsx           # cabeçalho, abas, avisos offline/servidor acordando
+│   ├── main.jsx          # ponto de entrada, fonte e registro do service worker
+│   ├── App.jsx           # estrutura (barra lateral, cabeçalho, navegação), sessão e instalação
 │   ├── api.js            # cliente HTTP (fetch + token JWT) e sessão
-│   ├── hooks.js          # useLista (carregar listas) e formatação de erros
-│   ├── index.css         # estilos responsivos
-│   └── pages/            # Login, Aulas, Alunos, Materiais
+│   ├── hooks.js          # useLista (carregar listas), useAgora e formatação de erros
+│   ├── ui.jsx            # componentes compartilhados: cabeçalho de página, Modal, confirmação, avisos, avatar, etiqueta
+│   ├── avisos.js         # funções confirmar() e avisar() usadas pelas telas
+│   ├── formato.js        # datas em pt-BR, iniciais, busca sem acentos
+│   ├── index.css         # estilos responsivos (tokens de cor, componentes, media queries)
+│   └── pages/            # Login, Inicio, Aulas, Alunos, Materiais
 ├── index.html
 └── vite.config.js        # React + PWA (manifest e service worker)
 ```

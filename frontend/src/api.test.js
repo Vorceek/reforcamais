@@ -1,5 +1,7 @@
 import { test, expect, vi, beforeEach } from 'vitest'
+import { api, sessao, ApiError } from './api.js'
 
+// api.js só toca em localStorage/window dentro das funções, então os stubs podem vir depois do import.
 const armazenamento = new Map()
 vi.stubGlobal('localStorage', {
   getItem: (k) => armazenamento.get(k) ?? null,
@@ -7,8 +9,6 @@ vi.stubGlobal('localStorage', {
   removeItem: (k) => armazenamento.delete(k),
 })
 vi.stubGlobal('window', { dispatchEvent: vi.fn() })
-
-const { api, sessao, ApiError } = await import('./api.js')
 
 beforeEach(() => armazenamento.clear())
 
