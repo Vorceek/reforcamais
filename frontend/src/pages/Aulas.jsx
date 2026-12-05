@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, CalendarPlus, Pencil, Trash2, Video, MapPin, ExternalLink } from 'lucide-react'
+import { CalendarPlus, Pencil, Trash2, MapPin, ExternalLink } from 'lucide-react'
 import { api } from '../api.js'
 import { useLista, useAgora, mensagemErro } from '../hooks.js'
 import { PageHeader, Modal, Badge, Vazio, Carregando } from '../ui.jsx'
@@ -118,7 +118,6 @@ export default function Aulas({ usuario, abrirNovo }) {
       {erro && <p className="erro-inline">{erro}</p>}
       {itens && grupos.length === 0 && (
         <Vazio
-          icone={CalendarDays}
           titulo={periodo === 'proximas' ? 'Nenhuma aula agendada' : 'Nenhuma aula realizada'}
           texto={periodo === 'proximas' ? 'As próximas aulas de reforço aparecerão aqui.' : 'As aulas já realizadas ficam registradas nesta lista.'}
         >
@@ -146,10 +145,7 @@ export default function Aulas({ usuario, abrirNovo }) {
                   <div className="agenda-info">
                     <div className="agenda-titulo">
                       <b>{a.disciplina}</b>
-                      <Badge cor={online ? '' : 'verde'}>
-                        {online ? <Video size={13} /> : <MapPin size={13} />}
-                        {online ? 'On-line' : 'Presencial'}
-                      </Badge>
+                      <Badge cor={online ? '' : 'verde'}>{online ? 'On-line' : 'Presencial'}</Badge>
                     </div>
                     <div className="agenda-meta">
                       <span>

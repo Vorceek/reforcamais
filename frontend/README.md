@@ -1,6 +1,6 @@
 # Reforça+: Frontend (PWA responsivo)
 
-Portal em **React 19 + Vite 8**, instalável como app (**PWA**) via `vite-plugin-pwa` (Workbox), com layout **responsivo mobile-first** em CSS puro, ícones vetoriais (Lucide) e fonte Inter servida pelo próprio app (funciona offline).
+Portal em **React 19 + Vite 8**, instalável como app (**PWA**) via `vite-plugin-pwa` (Workbox), com layout **responsivo mobile-first** em CSS puro, ícones vetoriais (Lucide) e fontes Public Sans e Source Serif servidas pelo próprio app (funcionam offline).
 
 ## Rodando localmente
 
@@ -29,8 +29,8 @@ npm run build && npm run preview -- --port 5173
 
 | Seção | O que oferece |
 |---|---|
-| Acesso | Entrar ou criar conta de tutor (com código de convite). No desktop, painel institucional ao lado do formulário |
-| Início | Saudação, indicadores (aulas da semana, minhas aulas, alunos, materiais), próximas aulas, ações rápidas e equipe de tutores |
+| Acesso | Entrar ou criar conta de tutor (com código de convite) |
+| Início | Painel com indicadores (aulas da semana, minhas aulas, alunos, materiais, tutores), próximas aulas, ações e equipe de tutores |
 | Aulas | Agenda agrupada por dia, filtros "Próximas / Realizadas" e "Somente minhas aulas", marcação de "Hoje", link da chamada ou local |
 | Alunos | Tabela com busca por nome (sem diferenciar acentos), telefone clicável, edição e exclusão |
 | Materiais | Tabela com busca, filtro por disciplina, ícone conforme o tipo de link (PDF, vídeo, página) e botão "Abrir" |
@@ -44,7 +44,7 @@ Abordagem **mobile-first** em [src/index.css](src/index.css): os estilos base s�
 | Largura | Navegação | Conteúdo | Formulários |
 |---|---|---|---|
 | < 600 px (celular) | Barra fixa no rodapé, com ícones (alcance do polegar) | Indicadores em 2 colunas; tabelas viram cartões empilhados, com o rótulo de cada campo | Painel deslizante que sobe do rodapé; campos em 1 coluna; botão principal em largura total |
-| 600 a 1023 px (tablet) | Barra no rodapé | Indicadores em 4 colunas; tabelas completas a partir de 768 px | Janela modal centralizada, campos em 2 colunas |
+| 600 a 1023 px (tablet) | Barra no rodapé | Indicadores em 5 colunas; tabelas completas a partir de 768 px | Janela modal centralizada, campos em 2 colunas |
 | ≥ 1024 px (desktop) | Barra lateral fixa com o usuário e o botão de instalação | Painel inicial em 2 colunas, tabelas completas, agenda em lista | Janela modal centralizada |
 
 Outros cuidados:
@@ -60,7 +60,7 @@ Configurado em [vite.config.js](vite.config.js):
 
 - **Manifest** (`manifest.webmanifest`): nome, `display: standalone`, cores do tema, ícones 64/192/512 px e ícone *maskable* (Android).
 - **Service worker** (Workbox, `generateSW`):
-  - *Precache* de todo o app (HTML, JS, CSS, fonte, ícones): a interface abre sem internet.
+  - *Precache* de todo o app (HTML, JS, CSS, fontes, ícones): a interface abre sem internet.
   - *Runtime cache* `NetworkFirst` para leituras da API (`GET /api/*`, exceto `/api/auth`). O app tenta a rede e, se estiver offline ou se o servidor demorar mais de 5 s (o plano gratuito do Render "dorme"), mostra os últimos dados salvos. O cache expira em 8 h, a mesma validade do token.
   - `registerType: 'autoUpdate'` + `registerSW({ immediate: true })` em [src/main.jsx](src/main.jsx): quando uma versão nova é publicada, o app recarrega sozinho.
 - **Botão "Instalar aplicativo"**: o app captura o evento `beforeinstallprompt` e mostra o botão na tela de acesso, na barra lateral (desktop) e no cabeçalho (celular). Em navegadores sem esse evento (Safari), a instalação é feita pelo menu do navegador.

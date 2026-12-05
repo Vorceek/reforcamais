@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GraduationCap, UserPlus, Pencil, Trash2, Search, Phone } from 'lucide-react'
+import { UserPlus, Pencil, Trash2, Search, Phone } from 'lucide-react'
 import { api } from '../api.js'
 import { useLista, mensagemErro } from '../hooks.js'
 import { PageHeader, Modal, Avatar, Vazio, Carregando } from '../ui.jsx'
@@ -83,7 +83,7 @@ export default function Alunos({ abrirNovo }) {
       {carregando && <Carregando />}
       {erro && <p className="erro-inline">{erro}</p>}
       {itens?.length === 0 && (
-        <Vazio icone={GraduationCap} titulo="Nenhum aluno cadastrado" texto="Cadastre os alunos atendidos para poder agendar as aulas de reforço.">
+        <Vazio titulo="Nenhum aluno cadastrado" texto="Cadastre os alunos atendidos para poder agendar as aulas de reforço.">
           <button onClick={() => abrir()}>
             <UserPlus size={18} /> Cadastrar aluno
           </button>

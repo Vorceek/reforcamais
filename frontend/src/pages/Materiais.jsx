@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, BookPlus, Pencil, Trash2, Search, ExternalLink, FileText, Video, Link as LinkIcon } from 'lucide-react'
+import { BookPlus, Pencil, Trash2, Search, ExternalLink, FileText, Video, Link as LinkIcon } from 'lucide-react'
 import { api } from '../api.js'
 import { useLista, mensagemErro } from '../hooks.js'
 import { PageHeader, Modal, Badge, Vazio, Carregando } from '../ui.jsx'
@@ -83,7 +83,7 @@ export default function Materiais({ abrirNovo }) {
       {carregando && <Carregando />}
       {erro && <p className="erro-inline">{erro}</p>}
       {itens?.length === 0 && (
-        <Vazio icone={BookOpen} titulo="Nenhum material cadastrado" texto="Adicione links de apostilas, vídeos e exercícios para os alunos.">
+        <Vazio titulo="Nenhum material cadastrado" texto="Adicione links de apostilas, vídeos e exercícios para os alunos.">
           <button onClick={() => abrir()}>
             <BookPlus size={18} /> Adicionar material
           </button>

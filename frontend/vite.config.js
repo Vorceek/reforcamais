@@ -15,7 +15,7 @@ export default defineConfig({
         lang: 'pt-BR',
         start_url: '/',
         display: 'standalone',
-        theme_color: '#14294a',
+        theme_color: '#1f4e79',
         background_color: '#f7f9fc',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
@@ -43,5 +43,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { environment: 'node' },
+  test: { environment: 'node', pool: 'forks' }, // forks: o pool de threads falha de forma intermitente no Windows
 })

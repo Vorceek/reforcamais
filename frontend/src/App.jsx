@@ -153,7 +153,7 @@ export default function App() {
           <img src="/logo.svg" alt="" width="38" height="38" />
           <div>
             <b>Reforça+</b>
-            <small>Portal do tutor</small>
+            <small>Portal dos tutores</small>
           </div>
         </div>
         <nav className="sidebar-nav" aria-label="Seções">
@@ -202,7 +202,7 @@ export default function App() {
         </main>
         <footer className="rodape">
           <span>Reforça+, reforço escolar comunitário</span>
-          <span>Projeto de extensão universitária</span>
+          <span>Projeto de extensão universitária, Prática Extensionista IV</span>
         </footer>
       </div>
 

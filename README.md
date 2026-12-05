@@ -7,6 +7,7 @@
 | | Link |
 |---|---|
 | Aplicação (PWA) | https://reforcamais-eta.vercel.app |
+| Acesso para avaliação | e-mail `avaliador@reforcamais.app`, senha `Avaliacao2026` (conta de demonstração com dados fictícios) |
 | API | https://reforcamais-api.onrender.com/api |
 | Documentação da API | [backend/README.md](backend/README.md) |
 | Responsividade e PWA | [frontend/README.md](frontend/README.md) |
@@ -29,7 +30,7 @@ Por ser PWA, funciona em qualquer smartphone (Android/iOS) sem loja de aplicativ
 ## Stack tecnológica
 | Camada | Tecnologia |
 |---|---|
-| Frontend PWA | React 19 + Vite 8 + vite-plugin-pwa (Workbox), CSS responsivo mobile-first, ícones Lucide, fonte Inter |
+| Frontend PWA | React 19 + Vite 8 + vite-plugin-pwa (Workbox), CSS responsivo mobile-first, ícones Lucide, fontes Public Sans e Source Serif |
 | Backend API | Node.js 22 + Express 5 + Prisma 6 (REST/JSON, JWT, validação com zod) |
 | Banco de dados | PostgreSQL 18 |
 | CI/CD | GitHub Actions |
