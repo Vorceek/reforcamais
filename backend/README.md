@@ -2,7 +2,7 @@
 
 API em **Node.js 22 + Express 5 + Prisma 6 (PostgreSQL)**, com autenticação **JWT**. Todas as respostas são JSON.
 
-- Produção: `https://<sua-api>.onrender.com/api` (ver [docs/infraestrutura.md](../docs/infraestrutura.md))
+- Produção: https://reforcamais-api.onrender.com/api (ver [docs/infraestrutura.md](../docs/infraestrutura.md))
 - Local: `http://localhost:3000/api`
 
 ## Rodando localmente
@@ -10,7 +10,7 @@ API em **Node.js 22 + Express 5 + Prisma 6 (PostgreSQL)**, com autenticação **
 Pré-requisitos: Node 22.12+ e um PostgreSQL (o mais simples é via Docker).
 
 ```bash
-docker run -d --name reforcamais-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=reforcamais -p 5433:5432 postgres:16
+docker run -d --name reforcamais-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=reforcamais -p 5433:5432 postgres:18
 cd backend
 cp .env.example .env          # ajuste JWT_SECRET (mín. 32 caracteres)
 npm install                   # também roda "prisma generate"

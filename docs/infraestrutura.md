@@ -53,7 +53,7 @@ Esta seção descreve como cada serviço foi configurado para publicar o Reforç
  Service Worker                manifest + sw.js                                        │
  (cache offline)                                                                       │ TLS (sslmode=require)
                                                                                        ▼
-                                                                                Neon (PostgreSQL 16)
+                                                                                Neon (PostgreSQL 18)
 
  GitHub (main) ──push──▶ GitHub Actions (CI: lint, testes, build, audit, docker build)
                └──────▶ Vercel e Render fazem deploy automático da branch main
@@ -63,9 +63,9 @@ Esta seção descreve como cada serviço foi configurado para publicar o Reforç
 
 | Componente | URL |
 |---|---|
-| Aplicação (PWA) | `https://<projeto>.vercel.app` *(preencher após o primeiro deploy)* |
-| API | `https://<servico>.onrender.com/api` *(preencher após o primeiro deploy)* |
-| Health check | `https://<servico>.onrender.com/api/health` |
+| Aplicação (PWA) | https://reforcamais-eta.vercel.app |
+| API | https://reforcamais-api.onrender.com/api |
+| Health check | https://reforcamais-api.onrender.com/api/health |
 | Repositório | https://github.com/Vorceek/reforcamais |
 
 ### 1. Banco de dados: Neon (PostgreSQL)
@@ -73,12 +73,14 @@ Esta seção descreve como cada serviço foi configurado para publicar o Reforç
 | Configuração | Valor |
 |---|---|
 | Plano | Free (0,5 GB) |
-| Projeto / banco | `reforcamais` / `neondb` |
-| Versão | PostgreSQL 16 |
+| Projeto / banco | `my-first-project` (ID `wild-mode-64840929`) / `neondb`, branch `production` |
+| Versão | PostgreSQL 18 (a mesma usada no CI e no ambiente local) |
 | Região | AWS `us-east-1` (mesma região do Render, para menor latência) |
-| Conexão | String **direta** (sem `-pooler`) com `sslmode=require`, usada como `DATABASE_URL` no Render |
+| Conexão | O Neon fornece duas strings: `DATABASE_URL` (com pooler) e `DATABASE_URL_UNPOOLED` (direta). No Render, a variável `DATABASE_URL` recebe o valor da **direta**, com `sslmode=require` |
 
 Por que a string direta: o `prisma migrate deploy` usa *advisory locks*, que não funcionam através do PgBouncer (pooler). Com o volume de acessos do projeto, a conexão direta é suficiente.
+
+O projeto foi vinculado ao repositório com o Neon CLI (`neon init`), que grava as credenciais no `backend/.env` local (arquivo fora do Git) e o vínculo no arquivo `backend/.neon` (também fora do Git).
 
 As tabelas **não** são criadas à mão: o próprio container da API aplica as migrations versionadas em `backend/prisma/migrations/` a cada deploy.
 
@@ -133,7 +135,7 @@ Arquivo: [.github/workflows/ci.yml](../.github/workflows/ci.yml). Roda em todo p
 | Job | Etapas |
 |---|---|
 | `frontend` | `npm ci`, lint (oxlint), testes (vitest), build do PWA, `npm audit` (dependências de produção) |
-| `backend` | Sobe um PostgreSQL 16 temporário, `npm ci`, lint (ESLint), `prisma migrate deploy`, testes de integração da API, `npm audit`, build da imagem Docker |
+| `backend` | Sobe um PostgreSQL 18 temporário, `npm ci`, lint (ESLint), `prisma migrate deploy`, testes de integração da API, `npm audit`, build da imagem Docker |
 
 A entrega contínua é feita pelas integrações nativas da Vercel e do Render com o GitHub: ao receber um push na `main`, cada um publica a sua parte.
 
@@ -159,10 +161,11 @@ Esses itens continuam previstos como evolução.
 ## Ativação da infraestrutura (checklist)
 - [x] Conta no GitHub e repositório público `reforcamais`
 - [x] CI no GitHub Actions (lint, testes, build, auditoria e build Docker)
-- [ ] Conta no Neon, projeto `reforcamais` e cópia da string de conexão direta
-- [ ] Conta no Render com login GitHub e Web Service (`backend/`, Dockerfile, health check `/api/health`)
-- [ ] Variáveis no Render: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `REGISTER_CODE`
-- [ ] Conta na Vercel com login GitHub, projeto importado (`frontend/`) e `VITE_API_URL`
-- [ ] Ajustar `CORS_ORIGIN` no Render com a URL definitiva da Vercel
+- [x] Conta no Neon, projeto criado (`wild-mode-64840929`, AWS us-east-1, PostgreSQL 18) e vinculado com o Neon CLI
+- [x] Conta no Render com login GitHub e Web Service `reforcamais-api` (`backend/`, Dockerfile, health check `/api/health`)
+- [x] Variáveis no Render: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `REGISTER_CODE`
+- [x] Conta na Vercel com login GitHub e projeto importado (`frontend/`): https://reforcamais-eta.vercel.app
+- [ ] `VITE_API_URL` na Vercel (após o deploy da API) e redeploy
+- [x] `CORS_ORIGIN` no Render com a URL definitiva da Vercel
 - [ ] Testar a instalação do PWA em um celular real
 - [ ] (Evolução) Firebase Cloud Messaging, Sentry e UptimeRobot

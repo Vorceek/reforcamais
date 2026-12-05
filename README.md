@@ -6,8 +6,8 @@
 
 | | Link |
 |---|---|
-| Aplicação (PWA) | `https://<projeto>.vercel.app` *(preencher após o deploy)* |
-| API | `https://<servico>.onrender.com/api` *(preencher após o deploy)* |
+| Aplicação (PWA) | https://reforcamais-eta.vercel.app |
+| API | https://reforcamais-api.onrender.com/api |
 | Documentação da API | [backend/README.md](backend/README.md) |
 | Responsividade e PWA | [frontend/README.md](frontend/README.md) |
 | Configuração da infraestrutura | [docs/infraestrutura.md](docs/infraestrutura.md) |
@@ -31,7 +31,7 @@ Por ser PWA, funciona em qualquer smartphone (Android/iOS) sem loja de aplicativ
 |---|---|
 | Frontend PWA | React 19 + Vite 8 + vite-plugin-pwa (Workbox), CSS responsivo mobile-first |
 | Backend API | Node.js 22 + Express 5 + Prisma 6 (REST/JSON, JWT, validação com zod) |
-| Banco de dados | PostgreSQL 16 |
+| Banco de dados | PostgreSQL 18 |
 | CI/CD | GitHub Actions |
 | Hospedagem | Vercel (frontend), Render (API), Neon (PostgreSQL) |
 
@@ -69,7 +69,7 @@ Para regerar as imagens: `java -jar plantuml.jar -tpng -o ../imagens docs/diagra
 
 ```bash
 # 1. Banco (Docker)
-docker run -d --name reforcamais-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=reforcamais -p 5433:5432 postgres:16
+docker run -d --name reforcamais-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=reforcamais -p 5433:5432 postgres:18
 
 # 2. API: http://localhost:3000/api
 cd backend && cp .env.example .env   # preencha JWT_SECRET
