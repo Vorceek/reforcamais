@@ -1,4 +1,4 @@
-import { CalendarPlus, UserPlus, BookPlus, ArrowRight } from 'lucide-react'
+import { ClipboardList, CalendarPlus, UserPlus, BookPlus, ArrowRight } from 'lucide-react'
 import { useLista, useAgora } from '../hooks.js'
 import { PageHeader, Avatar, Badge, Vazio, Carregando } from '../ui.jsx'
 import { fmt } from '../formato.js'
@@ -11,21 +11,24 @@ export default function Inicio({ usuario, navegar }) {
   const alunos = useLista('/alunos')
   const materiais = useLista('/materiais')
   const tutores = useLista('/tutores')
+  const pedidos = useLista('/pedidos')
 
   const proximas = (aulas.itens ?? []).filter((a) => new Date(a.dataHora) >= agora)
   const semana = proximas.filter((a) => new Date(a.dataHora) - agora < SETE_DIAS)
   const minhas = proximas.filter((a) => a.tutor.id === usuario.id)
-  const falha = aulas.erro || alunos.erro || materiais.erro || tutores.erro
+  const abertos = (pedidos.itens ?? []).filter((p) => p.status === 'ABERTO')
+  const falha = aulas.erro || alunos.erro || materiais.erro || tutores.erro || pedidos.erro
 
   const indicadores = [
     { rotulo: 'Aulas nos próximos 7 dias', valor: aulas.itens ? semana.length : null, secao: 'aulas' },
     { rotulo: 'Minhas próximas aulas', valor: aulas.itens ? minhas.length : null, secao: 'aulas' },
     { rotulo: 'Alunos cadastrados', valor: alunos.itens?.length ?? null, secao: 'alunos' },
     { rotulo: 'Materiais de estudo', valor: materiais.itens?.length ?? null, secao: 'materiais' },
-    { rotulo: 'Tutores voluntários', valor: tutores.itens?.length ?? null, secao: 'inicio' },
+    { rotulo: 'Pedidos no mural', valor: pedidos.itens ? abertos.length : null, secao: 'mural' },
   ]
 
   const atalhos = [
+    { Icone: ClipboardList, rotulo: 'Ver pedidos das famílias', secao: 'mural', semNovo: true },
     { Icone: CalendarPlus, rotulo: 'Agendar aula', secao: 'aulas' },
     { Icone: UserPlus, rotulo: 'Cadastrar aluno', secao: 'alunos' },
     { Icone: BookPlus, rotulo: 'Adicionar material', secao: 'materiais' },
@@ -84,8 +87,8 @@ export default function Inicio({ usuario, navegar }) {
               <h2>Ações</h2>
             </header>
             <div className="atalhos">
-              {atalhos.map(({ Icone, rotulo, secao }) => (
-                <button key={rotulo} className="secundario" onClick={() => navegar(secao, { novo: true })}>
+              {atalhos.map(({ Icone, rotulo, secao, semNovo }) => (
+                <button key={rotulo} className="secundario" onClick={() => navegar(secao, { novo: !semNovo })}>
                   <Icone size={18} /> {rotulo}
                 </button>
               ))}

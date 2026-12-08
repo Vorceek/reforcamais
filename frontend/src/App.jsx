@@ -1,20 +1,31 @@
 import { useEffect, useState } from 'react'
-import { Home, CalendarDays, GraduationCap, BookOpen, LogOut, Download, WifiOff, Clock } from 'lucide-react'
+import { Home, CalendarDays, GraduationCap, BookOpen, ClipboardList, LogOut, Download, WifiOff, Clock } from 'lucide-react'
 import { api, sessao } from './api.js'
 import { Avatar, ConfirmHost, ToastHost } from './ui.jsx'
 import { confirmar, avisar } from './avisos.js'
 import Login from './pages/Login.jsx'
 import Inicio from './pages/Inicio.jsx'
+import Pedidos from './pages/Pedidos.jsx'
 import Aulas from './pages/Aulas.jsx'
 import Alunos from './pages/Alunos.jsx'
 import Materiais from './pages/Materiais.jsx'
 
-const SECOES = [
-  { id: 'inicio', rotulo: 'Início', Icone: Home, Tela: Inicio },
-  { id: 'aulas', rotulo: 'Aulas', Icone: CalendarDays, Tela: Aulas },
-  { id: 'alunos', rotulo: 'Alunos', Icone: GraduationCap, Tela: Alunos },
-  { id: 'materiais', rotulo: 'Materiais', Icone: BookOpen, Tela: Materiais },
-]
+// Cada perfil tem as suas seções; a primeira é a tela inicial.
+const SECOES = {
+  TUTOR: [
+    { id: 'inicio', rotulo: 'Início', Icone: Home, Tela: Inicio },
+    { id: 'mural', rotulo: 'Mural', Icone: ClipboardList, Tela: Pedidos },
+    { id: 'aulas', rotulo: 'Aulas', Icone: CalendarDays, Tela: Aulas },
+    { id: 'alunos', rotulo: 'Alunos', Icone: GraduationCap, Tela: Alunos },
+    { id: 'materiais', rotulo: 'Materiais', Icone: BookOpen, Tela: Materiais },
+  ],
+  RESPONSAVEL: [
+    { id: 'pedidos', rotulo: 'Pedidos', Icone: ClipboardList, Tela: Pedidos },
+    { id: 'alunos', rotulo: 'Meus alunos', Icone: GraduationCap, Tela: Alunos },
+    { id: 'materiais', rotulo: 'Materiais', Icone: BookOpen, Tela: Materiais },
+  ],
+}
+const perfilDe = (u) => (u?.perfil === 'RESPONSAVEL' ? 'RESPONSAVEL' : 'TUTOR')
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine)
@@ -72,7 +83,7 @@ function useInstalacao() {
 
 export default function App() {
   const [usuario, setUsuario] = useState(() => sessao.get()?.tutor ?? null)
-  const [secao, setSecao] = useState('inicio')
+  const [secao, setSecao] = useState(() => SECOES[perfilDe(sessao.get()?.tutor)][0].id)
   const [novoKey, setNovoKey] = useState(0) // muda quando um atalho pede "novo registro": a página remonta com a janela aberta
   const online = useOnline()
   const acordado = useServidorAcordado()
@@ -87,11 +98,19 @@ export default function App() {
     return () => window.removeEventListener('sessao-expirada', expirou)
   }, [])
 
+  const perfil = perfilDe(usuario)
+  const secoes = SECOES[perfil]
+
   function navegar(id, { novo } = {}) {
     if (novo) setNovoKey((k) => k + 1)
     else if (id !== secao) setNovoKey(0) // clicar na seção atual não remonta a página
     setSecao(id)
     scrollTo(0, 0)
+  }
+
+  function entrar(conta) {
+    setUsuario(conta)
+    setSecao(SECOES[perfilDe(conta)][0].id)
   }
 
   async function sair() {
@@ -103,7 +122,6 @@ export default function App() {
     if (!ok) return
     await sessao.limpar()
     setUsuario(null)
-    setSecao('inicio')
   }
 
   const faixas = (
@@ -125,23 +143,25 @@ export default function App() {
     return (
       <>
         {faixas}
-        <Login onEntrar={setUsuario} instalar={instalar} />
+        <Login onEntrar={entrar} instalar={instalar} />
         <ToastHost />
       </>
     )
   }
 
-  const { Tela } = SECOES.find((s) => s.id === secao)
+  const atual = secoes.find((s) => s.id === secao) ?? secoes[0]
+  const { Tela } = atual
+  const papel = perfil === 'RESPONSAVEL' ? 'Responsável' : 'Tutor voluntário'
 
   const itensNav = (classe) =>
-    SECOES.map(({ id, rotulo, Icone }) => (
+    secoes.map(({ id, rotulo, Icone }) => (
       <button
         key={id}
-        className={`${classe} ${id === secao ? 'ativa' : ''}`}
-        aria-current={id === secao ? 'page' : undefined}
+        className={`${classe} ${id === atual.id ? 'ativa' : ''}`}
+        aria-current={id === atual.id ? 'page' : undefined}
         onClick={() => navegar(id)}
       >
-        <Icone size={20} strokeWidth={id === secao ? 2.4 : 2} />
+        <Icone size={20} strokeWidth={id === atual.id ? 2.4 : 2} />
         <span>{rotulo}</span>
       </button>
     ))
@@ -153,7 +173,7 @@ export default function App() {
           <img src="/logo.svg" alt="" width="38" height="38" />
           <div>
             <b>Reforça+</b>
-            <small>Portal dos tutores</small>
+            <small>{perfil === 'RESPONSAVEL' ? 'Portal das famílias' : 'Portal dos tutores'}</small>
           </div>
         </div>
         <nav className="sidebar-nav" aria-label="Seções">
@@ -169,7 +189,7 @@ export default function App() {
             <Avatar nome={usuario.nome} />
             <div className="usuario-info">
               <b>{usuario.nome}</b>
-              <small>Tutor voluntário</small>
+              <small>{papel}</small>
             </div>
             <button className="icone" aria-label="Sair" title="Sair" onClick={sair}>
               <LogOut size={18} />
@@ -198,7 +218,7 @@ export default function App() {
         </header>
         {faixas}
         <main className="conteudo">
-          <Tela key={`${secao}-${novoKey}`} usuario={usuario} navegar={navegar} abrirNovo={novoKey > 0} />
+          <Tela key={`${atual.id}-${novoKey}`} usuario={usuario} navegar={navegar} abrirNovo={novoKey > 0} />
         </main>
         <footer className="rodape">
           <span>Reforça+, reforço escolar comunitário</span>

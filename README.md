@@ -7,7 +7,7 @@
 | | Link |
 |---|---|
 | Aplicação (PWA) | https://reforcamais-eta.vercel.app |
-| Acesso para avaliação | e-mail `avaliador@reforcamais.app`, senha `Avaliacao2026` (conta de demonstração com dados fictícios) |
+| Acesso para avaliação | tutor: `avaliador@reforcamais.app` / `Avaliacao2026`; família: `familia@reforcamais.app` / `Avaliacao2026` (contas de demonstração com dados fictícios) |
 | API | https://reforcamais-api.onrender.com/api |
 | Documentação da API | [backend/README.md](backend/README.md) |
 | Responsividade e PWA | [frontend/README.md](frontend/README.md) |
@@ -21,6 +21,7 @@
 Alunos da rede pública em situação de vulnerabilidade têm dificuldade de acesso a reforço escolar, enquanto voluntários (universitários, professores aposentados) não têm um canal organizado para oferecer ajuda. O **Reforça+** é um PWA que conecta tutores voluntários a alunos e famílias, permitindo:
 
 - Cadastro de alunos, responsáveis e tutores voluntários;
+- **Pedidos de aula:** a família descreve a dificuldade e a disponibilidade; um tutor voluntário aceita e a aula entra na agenda (o nome e o contato do aluno só ficam visíveis para quem aceitou);
 - Agendamento de aulas de reforço (presencial em espaços comunitários ou on-line);
 - Disponibilização de materiais de estudo com acesso **offline** (service worker + cache);
 - Acompanhamento de frequência e progresso por disciplina *(evolução)*;
@@ -62,13 +63,17 @@ Para regerar as imagens: `java -jar plantuml.jar -tpng -o ../imagens docs/diagra
 |---|---|---|---|
 | ![Início no celular](docs/imagens/telas/02-inicio-mobile.png) | ![Agenda no celular](docs/imagens/telas/03-aulas-mobile.png) | ![Modo offline](docs/imagens/telas/04-offline-mobile.png) | ![Início no tablet](docs/imagens/telas/10-inicio-tablet.png) |
 
+| Família: pedir aula | Família: aula marcada | Tutor: mural de pedidos |
+|---|---|---|
+| ![Pedir aula no celular](docs/imagens/telas/14-pedir-aula-mobile.png) | ![Aula marcada no celular](docs/imagens/telas/18-aula-marcada-mobile.png) | ![Mural de pedidos no desktop](docs/imagens/telas/16-mural-desktop.png) |
+
 ## O que foi implementado (Entrega 2)
 
 | Requisito | Onde | Resumo |
 |---|---|---|
 | Responsividade | [frontend/src/index.css](frontend/src/index.css) | Mobile-first: barra de navegação no rodapé e tabelas empilhadas no celular; grade de indicadores no tablet; barra lateral fixa, tabelas completas e janelas modais no desktop |
 | PWA | [frontend/vite.config.js](frontend/vite.config.js) | Manifest, ícones (incluindo maskable), service worker com precache do app e cache `NetworkFirst` da API, botão de instalação e atualização automática; instalável e funcional offline |
-| API | [backend/](backend/) | REST/JSON com JWT: tutores, alunos, aulas e materiais (CRUD), validação, regras de permissão e testes de integração |
+| API | [backend/](backend/) | REST/JSON com JWT e dois perfis (tutor e família): alunos, aulas, materiais e pedidos de aula, validação, regras de permissão por perfil e testes de integração |
 | Infraestrutura | [docs/infraestrutura.md](docs/infraestrutura.md) | Vercel (PWA) + Render (API em Docker) + Neon (PostgreSQL), CI no GitHub Actions |
 
 ## Como rodar localmente

@@ -77,7 +77,7 @@ export default function Aulas({ usuario, abrirNovo }) {
   async function excluir(a) {
     const ok = await confirmar({
       titulo: 'Cancelar aula?',
-      texto: `A aula de ${a.disciplina} com ${a.aluno.nome} em ${fmt.dataHora(a.dataHora)} será removida da agenda.`,
+      texto: `A aula de ${a.disciplina} com ${a.aluno.nome} em ${fmt.dataHora(a.dataHora)} será removida da agenda.${a.pedido ? ' O pedido da família volta para o mural.' : ''}`,
       confirmarTexto: 'Cancelar aula',
       perigo: true,
     })

@@ -4,7 +4,7 @@ import { mensagemErro } from '../hooks.js'
 
 export default function Login({ onEntrar, instalar }) {
   const [cadastro, setCadastro] = useState(false)
-  const [form, setForm] = useState({ nome: '', email: '', senha: '', codigo: '' })
+  const [form, setForm] = useState({ nome: '', email: '', senha: '', perfil: 'RESPONSAVEL', codigo: '' })
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -13,6 +13,7 @@ export default function Login({ onEntrar, instalar }) {
     setCadastro(valor)
     setErro('')
   }
+  const tutor = form.perfil === 'TUTOR'
 
   async function enviar(e) {
     e.preventDefault()
@@ -36,7 +37,7 @@ export default function Login({ onEntrar, instalar }) {
         <header className="login-cabecalho">
           <img src="/logo.svg" alt="" width="48" height="48" />
           <h1>Reforça+</h1>
-          <p>Reforço escolar comunitário. Portal dos tutores voluntários.</p>
+          <p>Reforço escolar comunitário. Famílias pedem aulas; tutores voluntários atendem.</p>
         </header>
 
         <div className="abas-login">
@@ -44,16 +45,30 @@ export default function Login({ onEntrar, instalar }) {
             Entrar
           </button>
           <button type="button" aria-pressed={cadastro} className={cadastro ? 'ativa' : ''} onClick={() => trocar(true)}>
-            Criar conta de tutor
+            Criar conta
           </button>
         </div>
 
         <form onSubmit={enviar}>
           {cadastro && (
-            <label>
-              Nome completo
-              <input required autoFocus autoComplete="name" {...campo('nome')} />
-            </label>
+            <>
+              <div className="escolha-perfil" role="radiogroup" aria-label="Tipo de conta">
+                <label className={`opcao-perfil ${!tutor ? 'ativa' : ''}`}>
+                  <input type="radio" name="perfil" value="RESPONSAVEL" checked={!tutor} onChange={() => setForm({ ...form, perfil: 'RESPONSAVEL' })} />
+                  <b>Sou da família</b>
+                  <small>Quero pedir aulas de reforço para um aluno</small>
+                </label>
+                <label className={`opcao-perfil ${tutor ? 'ativa' : ''}`}>
+                  <input type="radio" name="perfil" value="TUTOR" checked={tutor} onChange={() => setForm({ ...form, perfil: 'TUTOR' })} />
+                  <b>Sou tutor voluntário</b>
+                  <small>Quero atender pedidos e dar aulas</small>
+                </label>
+              </div>
+              <label>
+                Nome completo
+                <input required autoFocus autoComplete="name" {...campo('nome')} />
+              </label>
+            </>
           )}
           <label>
             E-mail
@@ -69,7 +84,7 @@ export default function Login({ onEntrar, instalar }) {
               {...campo('senha')}
             />
           </label>
-          {cadastro && (
+          {cadastro && tutor && (
             <label>
               Código de convite <small>(fornecido pela coordenação)</small>
               <input autoComplete="off" {...campo('codigo')} />
@@ -86,7 +101,9 @@ export default function Login({ onEntrar, instalar }) {
         </form>
 
         <p className="login-nota">
-          O cadastro de tutores é feito com convite da coordenação, porque o portal guarda dados de alunos menores de idade.
+          {cadastro && !tutor
+            ? 'Os dados do aluno só ficam visíveis para o tutor que aceitar o pedido.'
+            : 'O cadastro de tutores é feito com convite da coordenação, porque o portal guarda dados de alunos menores de idade.'}
         </p>
         {instalar && (
           <button type="button" className="link" onClick={instalar}>

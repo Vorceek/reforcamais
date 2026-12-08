@@ -8,7 +8,8 @@ import { normalizar } from '../formato.js'
 
 const VAZIO = { nome: '', serie: '', responsavel: '', telefoneResponsavel: '' }
 
-export default function Alunos({ abrirNovo }) {
+export default function Alunos({ usuario, abrirNovo }) {
+  const familia = usuario.perfil === 'RESPONSAVEL'
   const { itens, erro, carregando, recarregar } = useLista('/alunos')
   const [busca, setBusca] = useState('')
   const [modal, setModal] = useState(() => (abrirNovo ? { form: VAZIO } : null)) // { id?, form }
@@ -74,7 +75,10 @@ export default function Alunos({ abrirNovo }) {
 
   return (
     <section className="pagina">
-      <PageHeader titulo="Alunos" descricao="Estudantes atendidos pelo reforço escolar comunitário.">
+      <PageHeader
+        titulo={familia ? 'Meus alunos' : 'Alunos'}
+        descricao={familia ? 'Cadastre quem vai receber o reforço. Os dados só ficam visíveis para o tutor que aceitar o pedido.' : 'Estudantes atendidos pelo reforço escolar comunitário.'}
+      >
         <button onClick={() => abrir()}>
           <UserPlus size={18} /> Novo aluno
         </button>
@@ -83,7 +87,7 @@ export default function Alunos({ abrirNovo }) {
       {carregando && <Carregando />}
       {erro && <p className="erro-inline">{erro}</p>}
       {itens?.length === 0 && (
-        <Vazio titulo="Nenhum aluno cadastrado" texto="Cadastre os alunos atendidos para poder agendar as aulas de reforço.">
+        <Vazio titulo="Nenhum aluno cadastrado" texto={familia ? 'Cadastre o aluno para poder pedir aulas de reforço.' : 'Cadastre os alunos atendidos para poder agendar as aulas de reforço.'}>
           <button onClick={() => abrir()}>
             <UserPlus size={18} /> Cadastrar aluno
           </button>
@@ -135,12 +139,18 @@ export default function Alunos({ abrirNovo }) {
                       )}
                     </td>
                     <td className="col-acoes">
-                      <button className="icone" aria-label={`Editar ${a.nome}`} title="Editar" onClick={() => abrir(a)}>
-                        <Pencil size={18} />
-                      </button>
-                      <button className="icone perigo" aria-label={`Excluir ${a.nome}`} title="Excluir" onClick={() => excluir(a)}>
-                        <Trash2 size={18} />
-                      </button>
+                      {!familia && a.responsavelId ? (
+                        <span className="mudo">Cadastrado pela família</span>
+                      ) : (
+                        <>
+                          <button className="icone" aria-label={`Editar ${a.nome}`} title="Editar" onClick={() => abrir(a)}>
+                            <Pencil size={18} />
+                          </button>
+                          <button className="icone perigo" aria-label={`Excluir ${a.nome}`} title="Excluir" onClick={() => excluir(a)}>
+                            <Trash2 size={18} />
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -160,7 +170,7 @@ export default function Alunos({ abrirNovo }) {
       <Modal
         aberto={!!modal}
         titulo={modal?.id ? 'Editar aluno' : 'Novo aluno'}
-        descricao="Os dados do responsável facilitam o contato sobre as aulas."
+        descricao={familia ? 'Informe o nome e o telefone de quem o tutor deve procurar.' : 'Os dados do responsável facilitam o contato sobre as aulas.'}
         onFechar={() => setModal(null)}
       >
         {modal && (
@@ -179,8 +189,8 @@ export default function Alunos({ abrirNovo }) {
                 <input {...campo('responsavel')} />
               </label>
               <label className="largo">
-                Telefone do responsável
-                <input type="tel" inputMode="tel" placeholder="(00) 00000-0000" {...campo('telefoneResponsavel')} />
+                Telefone do responsável {familia && <small>(o tutor usa para combinar a aula)</small>}
+                <input type="tel" inputMode="tel" required={familia} placeholder="(00) 00000-0000" {...campo('telefoneResponsavel')} />
               </label>
             </div>
             {erroForm && (

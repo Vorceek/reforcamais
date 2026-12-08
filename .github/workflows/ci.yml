@@ -27,6 +27,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:test@localhost:5432/reforcamais_test
       JWT_SECRET: segredo-de-teste-do-ci-com-mais-de-32-caracteres
       CORS_ORIGIN: http://localhost:5173
+      REGISTER_LIMIT: 100000
     services:
       postgres:
         image: postgres:18

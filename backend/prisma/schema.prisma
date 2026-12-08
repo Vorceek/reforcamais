@@ -12,38 +12,80 @@ enum Modalidade {
   ONLINE
 }
 
+enum Perfil {
+  TUTOR
+  RESPONSAVEL
+}
+
+enum ModalidadeAceita {
+  PRESENCIAL
+  ONLINE
+  QUALQUER
+}
+
+enum StatusPedido {
+  ABERTO
+  ACEITO
+  CANCELADO
+}
+
+/// Conta de acesso: tutor voluntário ou responsável por aluno. O nome do model é mantido por compatibilidade.
 model Tutor {
-  id        Int      @id @default(autoincrement())
+  id        Int          @id @default(autoincrement())
   nome      String
-  email     String   @unique
+  email     String       @unique
   senhaHash String
-  createdAt DateTime @default(now())
+  perfil    Perfil       @default(TUTOR)
+  createdAt DateTime     @default(now())
   aulas     Aula[]
+  alunos    Aluno[] // alunos cadastrados por este responsável
+  pedidos   PedidoAula[] // pedidos aceitos por este tutor
 }
 
 model Aluno {
-  id                  Int      @id @default(autoincrement())
+  id                  Int          @id @default(autoincrement())
   nome                String
   serie               String?
   responsavel         String?
   telefoneResponsavel String?
-  createdAt           DateTime @default(now())
+  responsavelId       Int? // nulo = aluno compartilhado, cadastrado por um tutor
+  createdAt           DateTime     @default(now())
+  contaResponsavel    Tutor?       @relation(fields: [responsavelId], references: [id], onDelete: Cascade)
   aulas               Aula[]
+  pedidos             PedidoAula[]
 }
 
 model Aula {
-  id         Int        @id @default(autoincrement())
+  id         Int         @id @default(autoincrement())
   alunoId    Int
   tutorId    Int
   disciplina String
   dataHora   DateTime
   modalidade Modalidade
   local      String? // endereço ou link da chamada on-line
-  createdAt  DateTime   @default(now())
-  aluno      Aluno      @relation(fields: [alunoId], references: [id], onDelete: Cascade)
-  tutor      Tutor      @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  createdAt  DateTime    @default(now())
+  aluno      Aluno       @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  tutor      Tutor       @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  pedido     PedidoAula?
 
   @@index([dataHora])
+}
+
+/// Pedido de aula aberto por um responsável e aceito por um tutor (que cria a aula).
+model PedidoAula {
+  id               Int              @id @default(autoincrement())
+  alunoId          Int
+  disciplina       String
+  descricao        String?
+  modalidadeAceita ModalidadeAceita
+  disponibilidade  String
+  status           StatusPedido     @default(ABERTO)
+  tutorId          Int?
+  aulaId           Int?             @unique
+  createdAt        DateTime         @default(now())
+  aluno            Aluno            @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  tutor            Tutor?           @relation(fields: [tutorId], references: [id], onDelete: SetNull)
+  aula             Aula?            @relation(fields: [aulaId], references: [id], onDelete: SetNull)
 }
 
 model Material {

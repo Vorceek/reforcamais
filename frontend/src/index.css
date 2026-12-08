@@ -1096,6 +1096,52 @@ input::placeholder {
   color: var(--texto-3);
 }
 
+.escolha-perfil {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.opcao-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+  font-weight: 400;
+  color: var(--texto);
+}
+
+.opcao-perfil input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.opcao-perfil.ativa {
+  border-color: var(--primaria);
+  background: var(--primaria-clara);
+}
+
+.opcao-perfil b {
+  color: var(--primaria);
+}
+
+.opcao-perfil small {
+  color: var(--texto-2);
+}
+
+.agenda-info > p {
+  color: var(--texto);
+}
+
+details summary {
+  cursor: pointer;
+}
+
 /* ---------- Celular: tabelas viram cartões empilhados ---------- */
 @media (max-width: 767px) {
   .tabela thead {

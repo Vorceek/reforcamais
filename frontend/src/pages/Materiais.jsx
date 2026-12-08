@@ -14,7 +14,8 @@ const iconeDoLink = (url) => {
   return LinkIcon
 }
 
-export default function Materiais({ abrirNovo }) {
+export default function Materiais({ usuario, abrirNovo }) {
+  const somenteLeitura = usuario.perfil === 'RESPONSAVEL'
   const { itens, erro, carregando, recarregar } = useLista('/materiais')
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState('')
@@ -75,18 +76,22 @@ export default function Materiais({ abrirNovo }) {
   return (
     <section className="pagina">
       <PageHeader titulo="Materiais de estudo" descricao="Biblioteca de conteúdos compartilhada entre os tutores.">
-        <button onClick={() => abrir()}>
-          <BookPlus size={18} /> Novo material
-        </button>
+        {!somenteLeitura && (
+          <button onClick={() => abrir()}>
+            <BookPlus size={18} /> Novo material
+          </button>
+        )}
       </PageHeader>
 
       {carregando && <Carregando />}
       {erro && <p className="erro-inline">{erro}</p>}
       {itens?.length === 0 && (
-        <Vazio titulo="Nenhum material cadastrado" texto="Adicione links de apostilas, vídeos e exercícios para os alunos.">
-          <button onClick={() => abrir()}>
-            <BookPlus size={18} /> Adicionar material
-          </button>
+        <Vazio titulo="Nenhum material cadastrado" texto={somenteLeitura ? 'Os tutores ainda não publicaram materiais.' : 'Adicione links de apostilas, vídeos e exercícios para os alunos.'}>
+          {!somenteLeitura && (
+            <button onClick={() => abrir()}>
+              <BookPlus size={18} /> Adicionar material
+            </button>
+          )}
         </Vazio>
       )}
 
@@ -146,12 +151,16 @@ export default function Materiais({ abrirNovo }) {
                         <a className="botao-link" href={m.link} target="_blank" rel="noopener noreferrer">
                           <ExternalLink size={16} /> Abrir
                         </a>
-                        <button className="icone" aria-label={`Editar ${m.titulo}`} title="Editar" onClick={() => abrir(m)}>
-                          <Pencil size={18} />
-                        </button>
-                        <button className="icone perigo" aria-label={`Excluir ${m.titulo}`} title="Excluir" onClick={() => excluir(m)}>
-                          <Trash2 size={18} />
-                        </button>
+                        {!somenteLeitura && (
+                          <>
+                            <button className="icone" aria-label={`Editar ${m.titulo}`} title="Editar" onClick={() => abrir(m)}>
+                              <Pencil size={18} />
+                            </button>
+                            <button className="icone perigo" aria-label={`Excluir ${m.titulo}`} title="Excluir" onClick={() => excluir(m)}>
+                              <Trash2 size={18} />
+                            </button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   )

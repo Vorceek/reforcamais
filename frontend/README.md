@@ -29,11 +29,13 @@ npm run build && npm run preview -- --port 5173
 
 | Seção | O que oferece |
 |---|---|
-| Acesso | Entrar ou criar conta de tutor (com código de convite) |
-| Início | Painel com indicadores (aulas da semana, minhas aulas, alunos, materiais, tutores), próximas aulas, ações e equipe de tutores |
+| Acesso | Entrar ou criar conta: família (cadastro aberto) ou tutor voluntário (com código de convite) |
+| Início (tutor) | Painel com indicadores (aulas da semana, minhas aulas, alunos, materiais, pedidos no mural), próximas aulas, ações e equipe de tutores |
+| Mural (tutor) | Pedidos abertos pelas famílias, sem nome nem telefone do aluno; filtros por disciplina e modalidade; aceitar marca a aula e a coloca na agenda |
+| Pedidos (família) | Pedir aula (aluno, disciplina, dificuldade, modalidade aceita, horários) e acompanhar: aguardando tutor, aula marcada, realizada ou cancelado |
 | Aulas | Agenda agrupada por dia, filtros "Próximas / Realizadas" e "Somente minhas aulas", marcação de "Hoje", link da chamada ou local |
-| Alunos | Tabela com busca por nome (sem diferenciar acentos), telefone clicável, edição e exclusão |
-| Materiais | Tabela com busca, filtro por disciplina, ícone conforme o tipo de link (PDF, vídeo, página) e botão "Abrir" |
+| Alunos | Tabela com busca por nome (sem diferenciar acentos), telefone clicável, edição e exclusão. A família vê só os próprios alunos; o tutor vê os compartilhados e os que atende |
+| Materiais | Tabela com busca, filtro por disciplina, ícone conforme o tipo de link (PDF, vídeo, página) e botão "Abrir". Só leitura para a família |
 
 Cadastro e edição acontecem em janelas modais (elemento `<dialog>` nativo). Exclusões pedem confirmação e todas as ações mostram um aviso rápido de sucesso ou erro.
 
@@ -80,14 +82,14 @@ frontend/
 ├── public/               # logo.svg, ícones PNG do PWA, favicon
 ├── src/
 │   ├── main.jsx          # ponto de entrada, fonte e registro do service worker
-│   ├── App.jsx           # estrutura (barra lateral, cabeçalho, navegação), sessão e instalação
+│   ├── App.jsx           # estrutura (barra lateral, cabeçalho, navegação por perfil), sessão e instalação
 │   ├── api.js            # cliente HTTP (fetch + token JWT) e sessão
 │   ├── hooks.js          # useLista (carregar listas), useAgora e formatação de erros
 │   ├── ui.jsx            # componentes compartilhados: cabeçalho de página, Modal, confirmação, avisos, avatar, etiqueta
 │   ├── avisos.js         # funções confirmar() e avisar() usadas pelas telas
 │   ├── formato.js        # datas em pt-BR, iniciais, busca sem acentos
 │   ├── index.css         # estilos responsivos (tokens de cor, componentes, media queries)
-│   └── pages/            # Login, Inicio, Aulas, Alunos, Materiais
+│   └── pages/            # Login, Inicio, Pedidos (mural do tutor e pedidos da família), Aulas, Alunos, Materiais
 ├── index.html
 └── vite.config.js        # React + PWA (manifest e service worker)
 ```
